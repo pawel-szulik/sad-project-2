@@ -3,5 +3,9 @@ name = "sad-project-2"
 version = "0.1.0"
 requires-python = ">=3.14"
 dependencies = [
+    "nbconvert>=7.17.2",
     "pandas>=3.1.1",
+    "pandas-stubs>=3.1.0.261029",
+    "scikit-learn>=1.9.1",
+    "seaborn>=0.13.2",
 ]
