@@ -49,3 +49,12 @@ SKEWED_COLS = [
     "avg_2013_2022_homicide_rate",
     "avg_2013_2022_firearm_homicide_rate",
 ]
+
+SHORT_NAMES = {
+    "firearms_per_100_people": "broń / 100 os.",
+    "gdp_per_capita_usd_2017": "PKB per capita",
+    "urban_population_pct_2017": "urbanizacja",
+    "avg_2013_2022_homicide_rate": "zabójstwa",
+    "avg_2013_2022_firearm_homicide_rate": "zabójstwa z broni",
+    "avg_2013_2022_firearm_share_of_homicides_pct": "udział broni w zab.",
+}
