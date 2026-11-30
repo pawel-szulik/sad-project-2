@@ -2,7 +2,6 @@ import numpy as np
 import pandas as pd
 import seaborn as sns
 from matplotlib import pyplot as plt
-from scipy.spatial import procrustes
 from scipy.spatial.distance import pdist, squareform
 from scipy.stats import pearsonr, spearmanr
 
@@ -57,12 +56,25 @@ def plot_shepard(dist_df: pd.DataFrame, configs: dict):
     plt.tight_layout()
     plt.show()
 
+
 def plot_map_comparison(coords_a: pd.DataFrame, coords_b: pd.DataFrame,
                         name_a: str = 'PCA', name_b: str = 'MDS',
                         groups=None, n_labels: int = 8):
-    a, b, disp = procrustes(coords_a.values, coords_b.values)
+    a = coords_a.values.astype(float).copy()
+    b = coords_b.values.astype(float).copy()
+
+    a = (a - a.mean(axis=0)) / a.std(axis=0)
+    b = (b - b.mean(axis=0)) / b.std(axis=0)
+    for col in range(2):
+        if np.corrcoef(a[:, col], b[:, col])[0, 1] < 0:
+            b[:, col] *= -1
+
+    r_dist, _ = pearsonr(pdist(coords_a.values), pdist(coords_b.values))
     idx = coords_a.index
     shift = np.linalg.norm(a - b, axis=1)
+    dist_a = squareform(pdist(a))
+    dist_b = squareform(pdist(b))
+    shift = np.mean(np.abs(dist_a - dist_b), axis=1)
     top = np.argsort(shift)[::-1][:n_labels]
 
     fig, ax = plt.subplots(figsize=(11, 7), dpi=120)
@@ -83,10 +95,10 @@ def plot_map_comparison(coords_a: pd.DataFrame, coords_b: pd.DataFrame,
         ax.annotate('', xy=b[i], xytext=a[i], arrowprops={'arrowstyle': '->', 'color': 'black', 'lw': 1})
         ax.annotate(idx[i], b[i], xytext=(4, 4), textcoords='offset points', fontsize=8)
 
-    handles += [plt.Line2D([], [], marker='o', color='w', markerfacecolor='grey', markersize=8, label=f'● {name_a}'),
-                plt.Line2D([], [], marker='^', color='w', markerfacecolor='grey', markersize=8, label=f'▲ {name_b}')]
+    handles += [plt.Line2D([], [], marker='o', color='w', markerfacecolor='grey', markersize=8, label=f'{name_a}'),
+                plt.Line2D([], [], marker='^', color='w', markerfacecolor='grey', markersize=8, label=f'{name_b}')]
     ax.legend(handles=handles, title='Region / metoda', fontsize=8.5, bbox_to_anchor=(1.02, 1), loc='upper left')
-    ax.set_title(f'{name_a} vs {name_b} po dopasowaniu Procrustesa (rozbieżność = {disp:.3f})',
+    ax.set_title(f'{name_a} vs {name_b} (korelacja odległości r = {r_dist:.3f})',
                  fontsize=13, fontweight='bold', pad=14)
     ax.grid(True, linestyle='--', linewidth=0.6, alpha=0.5)
     ax.spines['top'].set_visible(False)
